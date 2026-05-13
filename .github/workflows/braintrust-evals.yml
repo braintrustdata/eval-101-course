@@ -1,0 +1,45 @@
+name: Braintrust evals
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "module-06/**"
+      - ".github/workflows/braintrust-evals.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  module-06:
+    name: Module 6 customer support eval
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: module-06/requirements.txt
+
+      - name: Install dependencies
+        run: python -m pip install -r module-06/requirements.txt
+
+      - name: Run Braintrust evals
+        uses: braintrustdata/eval-action@v1
+        with:
+          api_key: ${{ secrets.BRAINTRUST_API_KEY }}
+          runtime: python
+          package_manager: pip
+          root: module-06
+          paths: eval_customer_support.py
+          use_proxy: "true"
